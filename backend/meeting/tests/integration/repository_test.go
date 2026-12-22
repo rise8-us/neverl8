@@ -12,6 +12,11 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	sampleMeetingTitle       = "Example Sample Meeting"
+	sampleMeetingDescription = "Description of the Sample Meeting"
+)
+
 var db *gorm.DB
 
 // TestMain sets up the test database
@@ -135,7 +140,7 @@ func TestCreateSampleMeeting(t *testing.T) {
 
 	repo := meeting.NewMeetingRepository(db)
 
-	sampleMeeting := &model.SampleMeetings{Title: "Example Sample Meeting", Description: "Description of the Sample Meeting", Duration: 60}
+	sampleMeeting := &model.SampleMeetings{Title: sampleMeetingTitle, Description: sampleMeetingDescription, Duration: 60}
 	createdSampleMeeting := repo.CreateSampleMeeting(sampleMeeting)
 	assert.NotNil(t, createdSampleMeeting, "expected sample meeting to be created")
 	assert.Equal(t, uint(1), createdSampleMeeting.ID, "expected sample meeting id to be 1")
@@ -149,7 +154,7 @@ func TestGetSampleMeetings(t *testing.T) {
 
 	repo := meeting.NewMeetingRepository(db)
 
-	sampleMeeting := &model.SampleMeetings{Title: "Example Sample Meeting", Description: "Description of the Sample Meeting", Duration: 60}
+	sampleMeeting := &model.SampleMeetings{Title: sampleMeetingTitle, Description: sampleMeetingDescription, Duration: 60}
 	createdSampleMeeting := repo.CreateSampleMeeting(sampleMeeting)
 	assert.NotNil(t, createdSampleMeeting, "expected sample meeting to be created")
 
@@ -169,7 +174,7 @@ func TestCreateMeetingWithSampleMeeting(t *testing.T) {
 	repo := meeting.NewMeetingRepository(db)
 
 	// Create a sample meeting
-	sampleMeeting := &model.SampleMeetings{Title: "Example Sample Meeting", Description: "Description of the Sample Meeting", Duration: 60}
+	sampleMeeting := &model.SampleMeetings{Title: sampleMeetingTitle, Description: sampleMeetingDescription, Duration: 60}
 	createdSampleMeeting := repo.CreateSampleMeeting(sampleMeeting)
 	assert.NotNil(t, createdSampleMeeting, "expected sample meeting to be created")
 
