@@ -2,7 +2,6 @@ package meeting
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -50,31 +49,19 @@ func (mc *MeetingController) RegisterRoutes() chi.Router {
 func (mc *MeetingController) createMeeting(w http.ResponseWriter, r *http.Request) {
 	var meeting model.Meetings
 	if err := json.NewDecoder(r.Body).Decode(&meeting); err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	_, err := mc.meetingService.CreateMeeting(&meeting)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(meeting); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
@@ -87,32 +74,20 @@ func (mc *MeetingController) getAllMeetings(w http.ResponseWriter, r *http.Reque
 	if date != "" {
 		meetings, err = mc.meetingService.GetMeetingsByDate(date)
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
-			_, writeErr := w.Write([]byte(err.Error()))
-			if writeErr != nil {
-				log.Printf("Error writing response: %v", writeErr)
-			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 	} else {
 		meetings, err = mc.meetingService.GetAllMeetings()
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
-			_, writeErr := w.Write([]byte(err.Error()))
-			if writeErr != nil {
-				log.Printf("Error writing response: %v", writeErr)
-			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(meetings); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
@@ -121,93 +96,57 @@ func (mc *MeetingController) getMeetingByID(w http.ResponseWriter, r *http.Reque
 
 	meeting, err := mc.meetingService.GetMeetingByID(uint(id))
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(meeting); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
 func (mc *MeetingController) getAvailableTimeBlocks(w http.ResponseWriter, r *http.Request) {
 	date, err := time.Parse("2006-01-02", r.URL.Query().Get("date"))
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	id, err := strconv.Atoi(chi.URLParam(r, "id"))
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	meeting, err := mc.meetingService.GetMeetingByID(uint(id))
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	timeBlocks, err := mc.meetingService.GetAvailableTimeBlocks(meeting, date)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(timeBlocks); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
 func (mc *MeetingController) updateMeetingTime(w http.ResponseWriter, r *http.Request) {
 	var req UpdateMeetingTimeRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	meeting, err := mc.meetingService.GetMeetingByID(req.MeetingID)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -218,20 +157,12 @@ func (mc *MeetingController) updateMeetingTime(w http.ResponseWriter, r *http.Re
 	// TODO: Update candidate information (name and email) in the database
 	err = mc.meetingService.UpdateMeeting(meeting)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(meeting); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, writeErr := w.Write([]byte(err.Error()))
-		if writeErr != nil {
-			log.Printf("Error writing response: %v", writeErr)
-		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
